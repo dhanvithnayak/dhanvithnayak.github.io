@@ -1,12 +1,34 @@
-<header class="bg-nvim-bg text-nvim-fg py-1 px-4 text-sm">
-  <div class="flex justify-between items-center">
-    <span>Neovim Landing</span>
-    <nav>
-      <ul class="flex space-x-4">
-        <li><a href="/" class="hover:text-nvim-blue">Home</a></li>
-        <li><a href="/about" class="hover:text-nvim-blue">About</a></li>
-        <li><a href="/features" class="hover:text-nvim-blue">Features</a></li>
-      </ul>
-    </nav>
-  </div>
+---
+import Container from "@components/Container.astro";
+import Link from "@components/Link.astro";
+import { SITE } from "@consts";
+---
+
+<header>
+  <Container>
+    <div class="flex flex-wrap gap-y-2 justify-between">
+      <Link href="/" underline={false}>
+        <div class="font-semibold">
+          {SITE.NAME}
+        </div>
+      </Link>
+      <nav class="flex gap-1">
+        <Link href="/blog">
+          blog
+        </Link>
+        <span>
+          {`/`}
+        </span>
+        <Link href="/work">
+          work
+        </Link>
+        <span>
+          {`/`}
+        </span>
+        <Link href="/projects">
+          projects
+        </Link>
+      </nav>
+    </div>
+  </Container>
 </header>
