@@ -41,6 +41,11 @@ article {
   @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
   @apply prose-headings:font-semibold prose-p:font-serif;
   @apply prose-headings:text-black prose-headings:dark:text-white;
+  @apply prose-code:before:content-none prose-code:after:content-none;
+}
+
+article :not(pre) > code {
+  @apply rounded bg-black/5 px-1.5 py-0.5 text-[0.875em] font-normal dark:bg-white/10;
 }
 
 @layer utilities {

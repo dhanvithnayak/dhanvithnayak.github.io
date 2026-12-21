@@ -10,7 +10,7 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "Home",
-  DESCRIPTION: "Dhanvith Nayak's corner of the internet.",
+  DESCRIPTION: "Dhanvith's corner of the internet.",
 };
 
 export const BLOG: Metadata = {
