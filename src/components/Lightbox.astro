@@ -1,0 +1,394 @@
+---
+import type { GalleryPhoto } from "@lib/photos";
+
+type Props = {
+  photos: GalleryPhoto[];
+};
+
+const { photos } = Astro.props;
+
+const serializedPhotos = JSON.stringify(
+  photos.map((p) => ({
+    index: p.index,
+    label: p.label,
+    src: p.fullSrc,
+    width: p.fullWidth,
+    height: p.fullHeight,
+    alt: p.alt,
+    title: p.title ?? null,
+    caption: p.caption ?? null,
+    location: p.location ?? null,
+    date: p.date ?? null,
+    camera: p.camera ?? null,
+    lens: p.lens ?? null,
+    exposure: p.exposureSummary ?? null,
+  }))
+);
+---
+
+<dialog
+  id="photo-lightbox"
+  aria-label="Photo viewer"
+  class="lightbox-dialog m-0 p-0 max-w-none max-h-none w-screen h-[100dvh] bg-transparent text-black/80 dark:text-white/85"
+>
+  <div
+    data-lightbox-surface
+    class="relative flex h-full w-full flex-col bg-stone-100/95 dark:bg-stone-900/95 backdrop-blur-md"
+  >
+    <div class="flex items-center justify-between px-5 py-4 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <span data-lb-counter class="text-black/60 dark:text-white/60 tabular-nums">
+          01 / {String(photos.length).padStart(2, "0")}
+        </span>
+        <span data-lb-title class="hidden font-serif text-sm italic text-black/85 dark:text-white/90 sm:inline"></span>
+      </div>
+      <button
+        type="button"
+        data-lb-close
+        aria-label="Close photo viewer"
+        class="inline-flex size-8 items-center justify-center rounded-full border border-black/15 dark:border-white/20 text-black/70 dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white transition-colors duration-200"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div
+      data-lb-stage
+      class="relative flex flex-1 min-h-0 items-center justify-center px-4 sm:px-14 select-none"
+    >
+      <button
+        type="button"
+        data-lb-prev
+        aria-label="Previous photo"
+        class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 inline-flex size-9 items-center justify-center rounded-full border border-black/15 dark:border-white/20 bg-stone-100/80 dark:bg-stone-900/75 text-black/70 dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white transition-colors duration-200 backdrop-blur-sm"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <img
+        data-lb-img
+        alt=""
+        class="max-h-full max-w-full object-contain rounded-sm border border-black/10 dark:border-white/15 shadow-sm transition-opacity duration-200 motion-reduce:transition-none"
+      />
+
+      <button
+        type="button"
+        data-lb-next
+        aria-label="Next photo"
+        class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 inline-flex size-9 items-center justify-center rounded-full border border-black/15 dark:border-white/20 bg-stone-100/80 dark:bg-stone-900/75 text-black/70 dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white transition-colors duration-200 backdrop-blur-sm"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-baseline sm:justify-between">
+      <p data-lb-caption class="font-serif text-sm italic text-black/70 dark:text-white/75 min-h-[1.25rem]"></p>
+      <div
+        data-lb-meta
+        class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-black/50 dark:text-white/55"
+      ></div>
+    </div>
+  </div>
+</dialog>
+
+<script is:inline type="application/json" id="photo-lightbox-data" set:html={serializedPhotos}></script>
+
+<style>
+  .lightbox-dialog::backdrop {
+    background: transparent;
+  }
+
+  .lightbox-dialog[open] {
+    animation: lb-fade-in 180ms ease-out;
+  }
+
+  @keyframes lb-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox-dialog[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  interface LightboxItem {
+    index: number;
+    label: string;
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    title: string | null;
+    caption: string | null;
+    location: string | null;
+    date: string | null;
+    camera: string | null;
+    lens: string | null;
+    exposure: string | null;
+  }
+
+  let controller: AbortController | null = null;
+
+  function setupLightbox() {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const dialog = document.getElementById("photo-lightbox") as HTMLDialogElement | null;
+    const dataEl = document.getElementById("photo-lightbox-data");
+    if (!dialog || !dataEl || !dataEl.textContent) return;
+
+    const items = JSON.parse(dataEl.textContent) as LightboxItem[];
+    if (items.length === 0) return;
+
+    const imgEl = dialog.querySelector("[data-lb-img]") as HTMLImageElement | null;
+    const counterEl = dialog.querySelector("[data-lb-counter]") as HTMLElement | null;
+    const titleEl = dialog.querySelector("[data-lb-title]") as HTMLElement | null;
+    const captionEl = dialog.querySelector("[data-lb-caption]") as HTMLElement | null;
+    const metaEl = dialog.querySelector("[data-lb-meta]") as HTMLElement | null;
+    const closeBtn = dialog.querySelector("[data-lb-close]") as HTMLButtonElement | null;
+    const prevBtn = dialog.querySelector("[data-lb-prev]") as HTMLButtonElement | null;
+    const nextBtn = dialog.querySelector("[data-lb-next]") as HTMLButtonElement | null;
+    const stageEl = dialog.querySelector("[data-lb-stage]") as HTMLElement | null;
+    if (!imgEl || !counterEl || !titleEl || !captionEl || !metaEl) return;
+
+    let currentIndex = 0;
+    let lastTrigger: HTMLElement | null = null;
+    const totalLabel = String(items.length).padStart(2, "0");
+
+    function getVisibleIndices(): number[] {
+      const triggers = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("[data-lightbox-trigger]")
+      );
+      const visible = triggers
+        .filter((el) => {
+          const item = el.closest(".gallery-item") as HTMLElement | null;
+          return !item || !item.hidden;
+        })
+        .map((el) => Number(el.dataset.photoIndex))
+        .filter((idx) => Number.isFinite(idx));
+      return visible.length > 0 ? visible : items.map((item) => item.index);
+    }
+
+    function preloadAdjacent(idx: number) {
+      const visible = getVisibleIndices();
+      const pos = visible.indexOf(idx);
+      if (pos === -1 || visible.length <= 1) return;
+      const neighbors = [
+        visible[(pos - 1 + visible.length) % visible.length],
+        visible[(pos + 1) % visible.length],
+      ];
+      for (const n of neighbors) {
+        const item = items[n];
+        if (!item) continue;
+        const preload = new Image();
+        preload.src = item.src;
+      }
+    }
+
+    function render(idx: number) {
+      const item = items[idx];
+      if (!item || !imgEl || !counterEl || !titleEl || !captionEl || !metaEl) return;
+      currentIndex = idx;
+
+      imgEl.style.opacity = "0";
+      imgEl.src = item.src;
+      imgEl.alt = item.alt;
+      imgEl.width = item.width;
+      imgEl.height = item.height;
+
+      const reveal = () => {
+        imgEl.style.opacity = "1";
+      };
+      if (imgEl.complete) {
+        reveal();
+      } else {
+        imgEl.onload = reveal;
+      }
+
+      counterEl.textContent = `${item.label} / ${totalLabel}`;
+      titleEl.textContent = item.title ?? "";
+
+      const captionParts = [item.caption, item.location].filter(Boolean);
+      captionEl.textContent = captionParts.join(" — ");
+
+      const metaParts = [item.date, item.camera, item.lens, item.exposure].filter(
+        (part): part is string => Boolean(part)
+      );
+      metaEl.replaceChildren();
+      metaParts.forEach((part, i) => {
+        if (i > 0) {
+          const sep = document.createElement("span");
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "/";
+          sep.className = "opacity-40";
+          metaEl.appendChild(sep);
+        }
+        const span = document.createElement("span");
+        span.textContent = part;
+        metaEl.appendChild(span);
+      });
+
+      preloadAdjacent(idx);
+    }
+
+    function open(idx: number, trigger?: HTMLElement | null) {
+      lastTrigger = trigger ?? null;
+      render(idx);
+      if (!dialog!.open) {
+        dialog!.showModal();
+        document.documentElement.style.overflow = "hidden";
+      }
+    }
+
+    function close() {
+      if (dialog!.open) {
+        dialog!.close();
+      }
+    }
+
+    function step(delta: number) {
+      const visible = getVisibleIndices();
+      if (visible.length <= 1) return;
+      const pos = visible.indexOf(currentIndex);
+      const nextPos =
+        pos === -1 ? 0 : (pos + delta + visible.length) % visible.length;
+      render(visible[nextPos]);
+    }
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target as HTMLElement | null;
+        const trigger = target?.closest("[data-lightbox-trigger]") as HTMLAnchorElement | null;
+        if (!trigger) return;
+        const idx = Number(trigger.dataset.photoIndex);
+        if (!Number.isFinite(idx) || !items[idx]) return;
+        event.preventDefault();
+        open(idx, trigger);
+      },
+      { capture: true, signal }
+    );
+
+    closeBtn?.addEventListener("click", close, { signal });
+    prevBtn?.addEventListener("click", () => step(-1), { signal });
+    nextBtn?.addEventListener("click", () => step(1), { signal });
+
+    stageEl?.addEventListener(
+      "click",
+      (event) => {
+        if (event.target === stageEl) {
+          close();
+        }
+      },
+      { signal }
+    );
+
+    dialog.addEventListener(
+      "close",
+      () => {
+        document.documentElement.style.overflow = "";
+        lastTrigger?.focus();
+        lastTrigger = null;
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!dialog.open) return;
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          step(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          step(1);
+        }
+      },
+      { signal }
+    );
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    stageEl?.addEventListener(
+      "touchstart",
+      (event) => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      },
+      { passive: true, signal }
+    );
+
+    stageEl?.addEventListener(
+      "touchend",
+      (event) => {
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          step(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true, signal }
+    );
+  }
+
+  document.addEventListener("astro:page-load", setupLightbox);
+  document.addEventListener("astro:before-swap", () => {
+    const dialog = document.getElementById("photo-lightbox") as HTMLDialogElement | null;
+    if (dialog?.open) {
+      dialog.close();
+    }
+    document.documentElement.style.overflow = "";
+    controller?.abort();
+    controller = null;
+  });
+</script>

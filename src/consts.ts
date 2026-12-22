@@ -28,6 +28,11 @@ export const PROJECTS: Metadata = {
   DESCRIPTION: "A collection of my projects, with links to repositories and demos.",
 };
 
+export const GALLERY: Metadata = {
+  TITLE: "Gallery",
+  DESCRIPTION: "A collection of photographs I've clicked.",
+};
+
 export const SOCIALS: Socials = [
   { 
     NAME: "github",

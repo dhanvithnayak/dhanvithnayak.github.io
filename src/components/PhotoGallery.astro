@@ -1,0 +1,101 @@
+---
+import type { GalleryPhoto } from "@lib/photos";
+
+type Props = {
+  photos: GalleryPhoto[];
+};
+
+const { photos } = Astro.props;
+---
+
+<div class="gallery-grid" data-gallery-grid>
+  {photos.map((photo) => (
+    <figure
+      class:list={["gallery-item", photo.wide && "gallery-item--wide"]}
+      data-album={photo.album ?? ""}
+      style={`--ar: ${photo.aspectRatio.toFixed(4)};`}
+    >
+      <a
+        href={photo.fullSrc}
+        data-astro-reload
+        data-lightbox-trigger
+        data-photo-index={photo.index}
+        aria-label={`View ${photo.alt} (${photo.label} of ${String(photos.length).padStart(2, "0")})`}
+        class="gallery-link relative block overflow-hidden rounded-sm border border-black/10 dark:border-white/15 bg-black/5 dark:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-black/50 dark:focus-visible:ring-white/60"
+      >
+        <img
+          src={photo.thumbSrc}
+          width={photo.thumbWidth}
+          height={photo.thumbHeight}
+          alt={photo.alt}
+          loading={photo.index < 3 ? "eager" : "lazy"}
+          decoding="async"
+          fetchpriority={photo.index < 3 ? "high" : "auto"}
+          class="gallery-img block w-full h-auto"
+        />
+      </a>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .gallery-grid {
+    --row-h: 225px;
+    --gallery-gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gallery-gap);
+  }
+
+  .gallery-grid::after {
+    content: "";
+    flex-grow: 999999;
+    flex-basis: 0;
+  }
+
+  .gallery-item {
+    margin: 0;
+    flex-grow: var(--ar);
+    flex-shrink: 1;
+    flex-basis: calc(var(--ar) * var(--row-h));
+    max-width: 100%;
+  }
+
+  .gallery-item[hidden] {
+    display: none;
+  }
+
+  .gallery-item--wide {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .gallery-img {
+    aspect-ratio: var(--ar);
+    object-fit: cover;
+  }
+
+  @media (max-width: 1023px) {
+    .gallery-grid {
+      --row-h: 175px;
+      --gallery-gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .gallery-grid {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+
+    .gallery-grid::after {
+      display: none;
+    }
+
+    .gallery-item {
+      flex: none;
+      width: 100%;
+    }
+  }
+</style>

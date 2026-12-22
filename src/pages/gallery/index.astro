@@ -1,0 +1,109 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import PhotoGallery from "@components/PhotoGallery.astro";
+import Lightbox from "@components/Lightbox.astro";
+import { getPhotos, getAlbums } from "@lib/photos";
+import { GALLERY } from "@consts";
+
+const photos = await getPhotos();
+const albums = getAlbums(photos);
+---
+
+<PageLayout title={GALLERY.TITLE} description={GALLERY.DESCRIPTION}>
+  <Container>
+    <div class="animate mb-10">
+      <div class="font-semibold text-black dark:text-white">
+        Gallery
+      </div>
+    </div>
+
+    {albums.length > 0 && (
+      <nav
+        aria-label="Filter photos by album"
+        class="animate flex flex-wrap items-center gap-x-2 gap-y-1 text-sm mb-8"
+        data-album-filters
+      >
+        <button
+          type="button"
+          data-filter="all"
+          aria-pressed="true"
+          class="album-filter underline underline-offset-2 text-black dark:text-white decoration-black/40 dark:decoration-white/50 transition-colors duration-200"
+        >
+          all
+        </button>
+        {albums.map((album) => (
+          <>
+            <span aria-hidden="true" class="opacity-40">/</span>
+            <button
+              type="button"
+              data-filter={album}
+              aria-pressed="false"
+              class="album-filter text-black/50 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors duration-200"
+            >
+              {album}
+            </button>
+          </>
+        ))}
+      </nav>
+    )}
+  </Container>
+
+  <div class="animate mx-auto max-w-screen-lg px-5">
+    <PhotoGallery photos={photos} />
+  </div>
+
+  <Lightbox photos={photos} />
+</PageLayout>
+
+<script>
+  let filterController: AbortController | null = null;
+
+  function setupAlbumFilter() {
+    filterController?.abort();
+    filterController = new AbortController();
+    const { signal } = filterController;
+
+    const filterNav = document.querySelector("[data-album-filters]");
+    if (!filterNav) return;
+
+    const buttons = Array.from(filterNav.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const items = Array.from(document.querySelectorAll<HTMLElement>(".gallery-item"));
+
+    function applyFilter(active: string) {
+      for (const item of items) {
+        const album = item.dataset.album ?? "";
+        item.hidden = active !== "all" && album !== active;
+      }
+
+      for (const btn of buttons) {
+        const isCurrent = btn.dataset.filter === active;
+        btn.setAttribute("aria-pressed", String(isCurrent));
+        btn.classList.toggle("underline", isCurrent);
+        btn.classList.toggle("underline-offset-2", isCurrent);
+        btn.classList.toggle("text-black", isCurrent);
+        btn.classList.toggle("dark:text-white", isCurrent);
+        btn.classList.toggle("decoration-black/40", isCurrent);
+        btn.classList.toggle("dark:decoration-white/50", isCurrent);
+        btn.classList.toggle("text-black/50", !isCurrent);
+        btn.classList.toggle("dark:text-white/60", !isCurrent);
+      }
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener(
+        "click",
+        () => {
+          applyFilter(btn.dataset.filter ?? "all");
+        },
+        { signal }
+      );
+    }
+  }
+
+  document.addEventListener("astro:page-load", setupAlbumFilter);
+  document.addEventListener("astro:before-swap", () => {
+    filterController?.abort();
+    filterController = null;
+  });
+</script>
