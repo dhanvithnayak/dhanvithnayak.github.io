@@ -1,6 +1,6 @@
 ---
 import Container from "@components/Container.astro";
-import { SITE } from "@consts";
+import Link from "@components/Link.astro";
 import BackToTop from "@components/BackToTop.astro";
 ---
 
@@ -12,9 +12,17 @@ import BackToTop from "@components/BackToTop.astro";
       </div>
     </div>
     <div class="flex justify-between items-center">
-      <div>
-        &copy; 2024 {`|`} {SITE.NAME}
-      </div>
+      <nav class="flex gap-1" aria-label="Footer">
+        <Link href="https://github.com/dhanvithnayak/dhanvithnayak.github.io" external>
+          source
+        </Link>
+        <span>
+          {`/`}
+        </span>
+        <Link href="/rss.xml" data-astro-reload>
+          rss
+        </Link>
+      </nav>
       <div class="flex flex-wrap gap-1 items-center">
         <button
           id="light-theme-button"
